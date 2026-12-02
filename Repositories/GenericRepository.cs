@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using My_Store.Context;
+using System.Linq.Expressions;
 
 namespace My_Store.Repositories
 {
@@ -8,6 +9,15 @@ namespace My_Store.Repositories
         public async Task<IEnumerable<TEntity>> GetAllAsync()
         {
             return await _dbContext.Set<TEntity>().ToListAsync();
+        }
+
+        public async Task<IEnumerable<TEntity>> GetAllAsync(Expression<Func<TEntity, object>>[] includes)
+        {
+            IQueryable<TEntity> query = _dbContext.Set<TEntity>();
+
+            foreach (var include in includes) query = query.Include(include);
+                
+            return await query.ToListAsync();
         }
 
         public async Task AddAsync(TEntity entity)
